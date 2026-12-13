@@ -181,6 +181,8 @@ module tb_march_ref;
 
                         march(m, a, b);
 
+                        if ($test$plusargs("report"))
+                            $display("CASE %0d %0d %0d %0d %0d", bg,m,a,b,detected);
                         hits = hits + detected;
                         cases = cases + 1;
 

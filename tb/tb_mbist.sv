@@ -228,6 +228,8 @@ module tb_mbist;
 
                             run(m, i, j, bg ? 8'h55 : 0, 0);
 
+                            if ($test$plusargs("report"))
+                                $display("CASE %0d %0d %0d %0d %0d %0d %0d %0d", bg,m,i,j,fail,first_phase,first_expected,first_actual);
                             hits = hits + fail;
                             cases = cases + 1;
 
