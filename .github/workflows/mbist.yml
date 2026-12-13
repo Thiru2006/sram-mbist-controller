@@ -1,0 +1,56 @@
+name: MBIST regression
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    container: debian:13-slim
+    timeout-minutes: 15
+
+    steps:
+      - name: Install simulation and synthesis tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git make python3 iverilog yosys
+          iverilog -V
+          yosys -V
+
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Verify RTL, latency and fault coverage
+        run: make test
+
+      - name: Reproduce synthesis results
+        run: make synth
+
+      - name: Generate and check waveforms
+        run: |
+          make waves
+          for name in sram faults modes mbist; do
+            test -s "build/$name.vcd"
+          done
+
+      - name: Save reports, logs and waveforms
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: mbist-results
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            build/campaign-*/*.csv
+            build/campaign-*/*.log
+            build/synth-*/*.csv
+            build/synth-*/*.log
+            build/*.vcd
