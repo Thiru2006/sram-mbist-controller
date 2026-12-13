@@ -146,7 +146,7 @@ module tb_march_ref;
 
             // Verify expected behavior for our fault models.
             if (detected !==
-                (kind != 0 && (kind != 5 || A == 8'h55)))
+                (kind != 0 && (kind != 5 || (A[lane] ^ A[lane + 1]))))
                 $fatal(
                     1,
                     "Unexpected result mode=%0d site=%0d bit=%0d",

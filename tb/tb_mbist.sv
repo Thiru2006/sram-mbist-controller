@@ -169,7 +169,7 @@ module tb_mbist;
             // Verify expected detection behavior
             if (seen !==
                 (last_only ||
-                (kind != 0 && (kind != 5 || A == 8'h55))))
+                (kind != 0 && (kind != 5 || (A[lane] ^ A[lane + 1])))))
                 $fatal(1, "Coverage");
 
             if (last_only && ph !== 5)
