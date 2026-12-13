@@ -1,0 +1,26 @@
+# Simulation outputs
+build/
+*.vvp
+*.vcd
+*.fst
+*.lxt
+*.lxt2
+
+# Temporary files
+*.tmp
+*.log
+*.swp
+*~
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editor configuration
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
