@@ -28,7 +28,14 @@ module tb_params #(
 
     wire [2:0] first_phase;
 
+    localparam [W-1:0] CHECKERBOARD = {W{2'b01}};
+
+    integer ticks = 0, started, elapsed;
+
     always #5 clk = ~clk;
+
+    always @(posedge clk)
+        ticks <= ticks + 1;
 
     mbist_controller #(
         .DEPTH(D),
@@ -109,6 +116,7 @@ module tb_params #(
             #1;
 
             start = 0;
+            started = ticks;
 
             if ({busy,done,fail} !== 3'b100)
                 $fatal(1, "Bad start");
@@ -155,6 +163,12 @@ module tb_params #(
             if ({busy,done,en,fail} !== {3'b010,inject})
                 $fatal(1, "Bad completion");
 
+            // Measure elapsed clock cycles.
+            elapsed = ticks - started;
+
+            if (elapsed != 10*D + 1)
+                $fatal(1, "Unexpected latency: %0d", elapsed);
+
             // Both injected campaigns use A = 0.
             // SA1 appears in M1 and SA0 in M2.
             exp = sa ? a : b;
@@ -191,11 +205,11 @@ module tb_params #(
 
         run(1,1,0);
 
-        run(0,0,32'h55555555);
+        run(0,0,CHECKERBOARD);
 
         $display(
             "PASS %0dx%0d: 3 runs, %0d cycles/run",
-            D, W, 10*D+1
+            D, W, elapsed
         );
 
         $finish;
